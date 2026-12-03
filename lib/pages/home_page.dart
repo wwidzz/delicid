@@ -5,6 +5,7 @@ import 'about_us_page.dart';
 import 'recipe_page.dart';
 import 'profil_page.dart';
 import 'cooking_class_page.dart';
+import '../utils/auth_navigation.dart';
 
 class HomePage extends StatelessWidget {
   final String username;
@@ -104,7 +105,7 @@ Container(
             IconButton(
               tooltip: 'Logout',
               onPressed: () {
-                Navigator.pop(context);
+                logoutToLogin(context);
               },
               icon: const Icon(
                 Icons.power_settings_new,

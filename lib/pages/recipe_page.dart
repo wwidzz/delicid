@@ -10,6 +10,7 @@ import '../widgets/search_bar_widget.dart';
 import '../data/recipe_cover.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../utils/auth_navigation.dart';
 
 class RecipePage extends StatefulWidget {
   const RecipePage({super.key});
@@ -185,10 +186,7 @@ class _RecipePageState extends State<RecipePage>
                                 IconButton(
                                   tooltip: 'Logout',
                                   onPressed: () {
-                                    Navigator.popUntil(
-                                      context,
-                                      (route) => route.isFirst,
-                                    );
+                                    logoutToLogin(context);
                                   },
                                   icon: const Icon(
                                     Icons.power_settings_new,
@@ -232,10 +230,7 @@ class _RecipePageState extends State<RecipePage>
                             IconButton(
                               tooltip: 'Logout',
                               onPressed: () {
-                                Navigator.popUntil(
-                                  context,
-                                  (route) => route.isFirst,
-                                );
+                                logoutToLogin(context);
                               },
                               icon: const Icon(
                                 Icons.power_settings_new,

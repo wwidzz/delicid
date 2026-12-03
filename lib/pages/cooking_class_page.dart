@@ -3,6 +3,7 @@ import 'video_page.dart';
 import 'about_us_page.dart';
 import 'recipe_page.dart';
 import 'profil_page.dart';
+import '../utils/auth_navigation.dart';
 
 class CookingClassPage extends StatelessWidget {
   const CookingClassPage({super.key});
@@ -116,7 +117,7 @@ class CookingClassPage extends StatelessWidget {
           SingleChildScrollView(
             child: Column(
               children: [
-                // =====================================================
+// =====================================================
 // NAVBAR
 // =====================================================
 
@@ -156,10 +157,7 @@ Container(
                 IconButton(
                   tooltip: 'Logout',
                   onPressed: () {
-                    Navigator.popUntil(
-                      context,
-                      (route) => route.isFirst,
-                    );
+                    logoutToLogin(context);
                   },
                   icon: const Icon(
                     Icons.power_settings_new,
@@ -212,10 +210,7 @@ Container(
             IconButton(
               tooltip: 'Logout',
               onPressed: () {
-                Navigator.popUntil(
-                  context,
-                  (route) => route.isFirst,
-                );
+                logoutToLogin(context);
               },
               icon: const Icon(
                 Icons.power_settings_new,

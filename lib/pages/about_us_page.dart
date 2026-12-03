@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'recipe_page.dart';
 import 'cooking_class_page.dart';
 import 'profil_page.dart';
+import '../utils/auth_navigation.dart';
 
 class AboutUsPage extends StatelessWidget {
   static String tag = 'about-us-page';
@@ -92,7 +93,7 @@ class AboutUsPage extends StatelessWidget {
                             tooltip: 'Logout',
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
-                            onPressed: () => Navigator.pop(context),
+                            onPressed: () => logoutToLogin(context),
                             icon: const Icon(
                               Icons.power_settings_new,
                               color: Color(0xFF493B32),
@@ -124,7 +125,7 @@ class AboutUsPage extends StatelessWidget {
                       const SizedBox(width: 15),
                       IconButton(
                         tooltip: 'Logout',
-                        onPressed: () => Navigator.pop(context),
+                        onPressed: () => logoutToLogin(context),
                         icon: const Icon(
                           Icons.power_settings_new,
                           color: Color(0xFF493B32),

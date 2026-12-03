@@ -5,6 +5,7 @@ import 'cooking_class_page.dart';
 import '../data/favorite_recipe_data.dart';
 import 'recipe_detail_page.dart';
 import '../data/recipe_data.dart';
+import '../utils/auth_navigation.dart';
 
 class ProfilePage extends StatefulWidget {
   final String username;
@@ -75,10 +76,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(),
                               onPressed: () {
-                                Navigator.popUntil(
-                                  context,
-                                  (route) => route.isFirst,
-                                );
+                                logoutToLogin(context);
                               },
                               icon: const Icon(
                                 Icons.power_settings_new,
@@ -112,10 +110,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         IconButton(
                           tooltip: 'Logout',
                           onPressed: () {
-                            Navigator.popUntil(
-                              context,
-                              (route) => route.isFirst,
-                            );
+                            logoutToLogin(context);
                           },
                           icon: const Icon(
                             Icons.power_settings_new,
