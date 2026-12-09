@@ -3,6 +3,7 @@ import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import '../widgets/custom_alert.dart';
 import 'register_page.dart';
 import 'home_page.dart';
+import '../utils/account_storage.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,8 +16,7 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
-  String? registeredUsername;
-  String? registeredPassword;
+
   bool obscurePassword = true;
 
   @override
@@ -376,48 +376,55 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  void login() {
-    String username = usernameController.text.trim();
-    String password = passwordController.text.trim();
+  Future<void> login() async {
+  String username = usernameController.text.trim();
+  String password = passwordController.text.trim();
 
-    if (username.isEmpty || password.isEmpty) {
-      CustomAlert.showAlert(
-        context,
-        title: 'Data belum lengkap',
-        message: 'Username dan password harus diisi!',
-        type: ContentType.warning,
-      );
-      return;
-    }
-
-    if (username != registeredUsername || password != registeredPassword) {
-      CustomAlert.showAlert(
-        context,
-        title: 'Login gagal',
-        message: 'Username atau password salah.',
-        type: ContentType.failure,
-      );
-      return;
-    }
-
+  if (username.isEmpty || password.isEmpty) {
     CustomAlert.showAlert(
       context,
-      title: 'Login berhasil',
-      message: 'Selamat datang, $username!',
-      type: ContentType.success,
+      title: 'Data belum lengkap',
+      message: 'Username dan password harus diisi!',
+      type: ContentType.warning,
     );
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => HomePage(
-          username: username,
-        ),
-      ),
-    );
+    return;
   }
 
-Future<void> daftar() async {
+  final berhasil = await AccountStorage.verifyLogin(
+    username: username,
+    password: password,
+  );
+
+  if (!mounted) return;
+
+  if (!berhasil) {
+    CustomAlert.showAlert(
+      context,
+      title: 'Login gagal',
+      message: 'Username atau password salah.',
+      type: ContentType.failure,
+    );
+    return;
+  }
+
+  CustomAlert.showAlert(
+    context,
+    title: 'Login berhasil',
+    message: 'Selamat datang, $username!',
+    type: ContentType.success,
+  );
+
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(
+      builder: (context) => HomePage(
+        username: username,
+      ),
+    ),
+  );
+}
+
+  Future<void> daftar() async {
     final hasil = await Navigator.push(
       context,
       MaterialPageRoute(
@@ -429,10 +436,11 @@ Future<void> daftar() async {
       return;
     }
 
-    registeredUsername = hasil['username']?.toString();
-    registeredPassword = hasil['password']?.toString();
-    usernameController.text = registeredUsername ?? '';
-    passwordController.text = registeredPassword ?? '';
+    final username = hasil['username']?.toString() ?? '';
+    final password = hasil['password']?.toString() ?? '';
+
+    usernameController.text = username;
+    passwordController.text = password;
 
     CustomAlert.showAlert(
       context,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
 import '../widgets/custom_alert.dart';
+import '../utils/account_storage.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -17,24 +18,42 @@ class _RegisterPageState extends State<RegisterPage> {
 
   bool obscurePassword = true;
 
-  void buatAkun() {
-    if (usernameController.text.trim().isEmpty ||
-        emailController.text.trim().isEmpty ||
-        passwordController.text.trim().isEmpty) {
-      CustomAlert.showAlert(
-        context,
-        title: 'Data belum lengkap',
-        message: 'Silakan lengkapi semua data terlebih dahulu.',
-        type: ContentType.warning,
-      );
-      return;
-    }
-
-    Navigator.pop(context, {
-      'username': usernameController.text.trim(),
-      'password': passwordController.text.trim(),
-    });
+  Future<void> buatAkun() async {
+  if (usernameController.text.trim().isEmpty ||
+      emailController.text.trim().isEmpty ||
+      passwordController.text.trim().isEmpty) {
+    CustomAlert.showAlert(
+      context,
+      title: 'Peringatan',
+      message: 'Semua kolom harus diisi!',
+      type: ContentType.warning,
+    );
+    return;
   }
+
+  final pesanError = await AccountStorage.registerAccount(
+    username: usernameController.text.trim(),
+    email: emailController.text.trim(),
+    password: passwordController.text.trim(),
+  );
+
+  if (!mounted) return;
+
+  if (pesanError != null) {
+    CustomAlert.showAlert(
+      context,
+      title: 'Pendaftaran Gagal',
+      message: pesanError,
+      type: ContentType.failure,
+    );
+    return;
+  }
+
+  Navigator.pop(context, {
+    'username': usernameController.text.trim(),
+    'password': passwordController.text.trim(),
+  });
+}
 
   @override
   Widget build(BuildContext context) {
