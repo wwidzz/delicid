@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 
@@ -12,51 +11,83 @@ class FavoriteRecipeData {
   static final ValueNotifier<List<Map<String, dynamic>>> savedRecipes =
       ValueNotifier([]);
 
+  static String? _activeUsername;
+
+  static Future<void> activateAccount(String username) async {
+    final normalizedUsername = username.trim().toLowerCase();
+    if (normalizedUsername.isEmpty) {
+      throw ArgumentError.value(username, 'username', 'Must not be empty.');
+    }
+
+    _activeUsername = normalizedUsername;
+    likedRecipes.value = [];
+    savedRecipes.value = [];
+    await loadFavorites();
+  }
+
+  static void clearActiveAccount() {
+    _activeUsername = null;
+    likedRecipes.value = [];
+    savedRecipes.value = [];
+  }
+
   // Menyimpan data like dan bookmark ke penyimpanan lokal.
   static Future<void> saveFavorites() async {
+    final username = _activeUsername;
+    if (username == null) {
+      throw StateError('No active account for saving favorites.');
+    }
+
+    final likedSnapshot = List<Map<String, dynamic>>.from(likedRecipes.value);
+    final savedSnapshot = List<Map<String, dynamic>>.from(savedRecipes.value);
     final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString(
-      'liked_recipes',
-      jsonEncode(likedRecipes.value),
-    );
+    await prefs.setString('liked_recipes_$username', jsonEncode(likedSnapshot));
 
     await prefs.setString(
-      'favorite_recipes',
-      jsonEncode(savedRecipes.value),
+      'favorite_recipes_$username',
+      jsonEncode(savedSnapshot),
     );
   }
 
   // Memuat kembali data like dan bookmark.
   static Future<void> loadFavorites() async {
+    final username = _activeUsername;
+    if (username == null) {
+      likedRecipes.value = [];
+      savedRecipes.value = [];
+      return;
+    }
+
     final prefs = await SharedPreferences.getInstance();
 
-    final likedData = prefs.getString('liked_recipes');
-    final savedData = prefs.getString('favorite_recipes');
+    final likedData = prefs.getString('liked_recipes_$username');
+    final savedData = prefs.getString('favorite_recipes_$username');
 
-    if (likedData != null) {
-      final decoded = jsonDecode(likedData) as List;
-
-      likedRecipes.value = decoded
-          .map((item) => Map<String, dynamic>.from(item as Map))
-          .toList();
+    if (_activeUsername != username) {
+      return;
     }
 
-    if (savedData != null) {
-      final decoded = jsonDecode(savedData) as List;
+    likedRecipes.value = _decodeRecipes(likedData);
+    savedRecipes.value = _decodeRecipes(savedData);
+  }
 
-      savedRecipes.value = decoded
-          .map((item) => Map<String, dynamic>.from(item as Map))
-          .toList();
+  static List<Map<String, dynamic>> _decodeRecipes(String? data) {
+    if (data == null) {
+      return [];
     }
+
+    final decoded = jsonDecode(data) as List;
+    return decoded
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList();
   }
 
   static void toggleLiked(Map<String, dynamic> recipe) {
+    _requireActiveAccount();
     final list = List<Map<String, dynamic>>.from(likedRecipes.value);
 
-    final index = list.indexWhere(
-      (item) => item['name'] == recipe['name'],
-    );
+    final index = list.indexWhere((item) => item['name'] == recipe['name']);
 
     if (index >= 0) {
       list.removeAt(index);
@@ -69,11 +100,10 @@ class FavoriteRecipeData {
   }
 
   static void toggleSaved(Map<String, dynamic> recipe) {
+    _requireActiveAccount();
     final list = List<Map<String, dynamic>>.from(savedRecipes.value);
 
-    final index = list.indexWhere(
-      (item) => item['name'] == recipe['name'],
-    );
+    final index = list.indexWhere((item) => item['name'] == recipe['name']);
 
     if (index >= 0) {
       list.removeAt(index);
@@ -85,15 +115,17 @@ class FavoriteRecipeData {
     unawaited(saveFavorites());
   }
 
+  static void _requireActiveAccount() {
+    if (_activeUsername == null) {
+      throw StateError('No active account for updating favorites.');
+    }
+  }
+
   static bool isLiked(String name) {
-    return likedRecipes.value.any(
-      (recipe) => recipe['name'] == name,
-    );
+    return likedRecipes.value.any((recipe) => recipe['name'] == name);
   }
 
   static bool isSaved(String name) {
-    return savedRecipes.value.any(
-      (recipe) => recipe['name'] == name,
-    );
+    return savedRecipes.value.any((recipe) => recipe['name'] == name);
   }
 }

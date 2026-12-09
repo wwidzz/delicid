@@ -73,7 +73,7 @@ Container(
                   IconButton(
                     tooltip: 'Logout',
                     onPressed: () {
-                      Navigator.pop(context);
+                      logoutToLogin(context);
                     },
                     icon: const Icon(
                       Icons.power_settings_new,

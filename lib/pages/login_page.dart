@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import '../data/favorite_recipe_data.dart';
 import '../widgets/custom_alert.dart';
 import 'register_page.dart';
 import 'home_page.dart';
@@ -406,6 +407,9 @@ class _LoginPageState extends State<LoginPage> {
     );
     return;
   }
+
+  await FavoriteRecipeData.activateAccount(username);
+  if (!mounted) return;
 
   CustomAlert.showAlert(
     context,
