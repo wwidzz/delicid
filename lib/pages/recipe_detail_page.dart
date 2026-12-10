@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:share_plus/share_plus.dart';
+import '../data/favorite_recipe_data.dart';
 
 class RecipeDetailPage extends StatelessWidget {
   final Map<String, dynamic> recipe;
@@ -175,23 +176,39 @@ class RecipeDetailPage extends StatelessWidget {
                   const SizedBox(height: 10),
 
                   // RATING
-                 RatingBar.builder(
-      initialRating: 4.5,
-      minRating: 1,
-      direction: Axis.horizontal,
-      allowHalfRating: true,
-      itemCount: 5,
-      itemSize: 26,
-      itemBuilder: (context, _) => const Icon(
-        Icons.star,
-        color: Color(0xFFD69B2D),
-      ),
-      onRatingUpdate: (rating) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Rating diberikan: $rating bintang')),
-        );
-      },
-    ),
+                  ValueListenableBuilder<Map<String, double>>(
+                    valueListenable: FavoriteRecipeData.recipeRatings,
+                    builder: (context, ratings, child) {
+                      final currentRating =
+                          FavoriteRecipeData.displayRatingFor(recipe);
+
+                      return KeyedSubtree(
+                        key: ValueKey(
+                          '${FavoriteRecipeData.recipeRatingKey(recipe)}:$currentRating',
+                        ),
+                        child: RatingBar.builder(
+                          initialRating: currentRating,
+                          minRating: 1,
+                          direction: Axis.horizontal,
+                          allowHalfRating: true,
+                          itemCount: 5,
+                          itemSize: 26,
+                          itemBuilder: (context, _) =>
+                              const Icon(Icons.star, color: Color(0xFFD69B2D)),
+                          onRatingUpdate: (rating) {
+                            FavoriteRecipeData.setRecipeRating(recipe, rating);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Rating diberikan: ${rating.toStringAsFixed(1)} bintang',
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
                   const SizedBox(height: 20),
 
                   // DESKRIPSI
@@ -245,63 +262,63 @@ class RecipeDetailPage extends StatelessWidget {
                         formattedSteps.length,
                         (index) {
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: 25),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // NOMOR LINGKARAN
-                                Container(
-                                  width: 45,
-                                  height: 45,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF493B32),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      '${index + 1}',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 18,
-                                      ),
+                          padding: const EdgeInsets.only(bottom: 25),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // NOMOR LINGKARAN
+                              Container(
+                                width: 45,
+                                height: 45,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF493B32),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    '${index + 1}',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
                                     ),
                                   ),
                                 ),
+                              ),
 
-                                const SizedBox(width: 20),
+                              const SizedBox(width: 20),
 
-                                // JUDUL DAN INSTRUKSI
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Langkah ${index + 1}',
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                          color: Color(0xFF66564C),
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                              // JUDUL DAN INSTRUKSI
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Langkah ${index + 1}',
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        color: Color(0xFF66564C),
+                                        fontWeight: FontWeight.w500,
                                       ),
+                                    ),
 
-                                      const SizedBox(height: 12),
+                                    const SizedBox(height: 12),
 
-                                      Text(
-                                        formattedSteps[index],
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          color: Color(0xFF66564C),
-                                          height: 1.6,
-                                        ),
+                                    Text(
+                                      formattedSteps[index],
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        color: Color(0xFF66564C),
+                                        height: 1.6,
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          );
+                              ),
+                            ],
+                          ),
+                        );
                         },
                       ),
                     ),

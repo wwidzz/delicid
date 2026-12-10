@@ -453,15 +453,22 @@ class _ProfilePageState extends State<ProfilePage> {
                                         size: 17,
                                       ),
                                       const SizedBox(width: 4),
-                                      Text(
-                                        (detailRecipe['rating'] ??
-                                                recipe['rating'] ??
-                                                '-')
-                                            .toString(),
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF493B32),
-                                        ),
+                                      ValueListenableBuilder<
+                                        Map<String, double>
+                                      >(
+                                        valueListenable:
+                                            FavoriteRecipeData.recipeRatings,
+                                        builder: (context, ratings, child) {
+                                          return Text(
+                                            FavoriteRecipeData.displayRatingFor(
+                                              detailRecipe,
+                                            ).toStringAsFixed(1),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xFF493B32),
+                                            ),
+                                          );
+                                        },
                                       ),
                                     ],
                                   ),

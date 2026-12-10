@@ -11,6 +11,9 @@ class FavoriteRecipeData {
   static final ValueNotifier<List<Map<String, dynamic>>> savedRecipes =
       ValueNotifier([]);
 
+  static final ValueNotifier<Map<String, double>> recipeRatings =
+      ValueNotifier({});
+
   static String? _activeUsername;
 
   static Future<void> activateAccount(String username) async {
@@ -22,6 +25,7 @@ class FavoriteRecipeData {
     _activeUsername = normalizedUsername;
     likedRecipes.value = [];
     savedRecipes.value = [];
+    recipeRatings.value = {};
     await loadFavorites();
   }
 
@@ -29,6 +33,7 @@ class FavoriteRecipeData {
     _activeUsername = null;
     likedRecipes.value = [];
     savedRecipes.value = [];
+    recipeRatings.value = {};
   }
 
   // Menyimpan data like dan bookmark ke penyimpanan lokal.
@@ -56,6 +61,7 @@ class FavoriteRecipeData {
     if (username == null) {
       likedRecipes.value = [];
       savedRecipes.value = [];
+      recipeRatings.value = {};
       return;
     }
 
@@ -63,6 +69,7 @@ class FavoriteRecipeData {
 
     final likedData = prefs.getString('liked_recipes_$username');
     final savedData = prefs.getString('favorite_recipes_$username');
+    final ratingsData = prefs.getString('recipe_ratings_$username');
 
     if (_activeUsername != username) {
       return;
@@ -70,6 +77,7 @@ class FavoriteRecipeData {
 
     likedRecipes.value = _decodeRecipes(likedData);
     savedRecipes.value = _decodeRecipes(savedData);
+    recipeRatings.value = _decodeRatings(ratingsData);
   }
 
   static List<Map<String, dynamic>> _decodeRecipes(String? data) {
@@ -81,6 +89,64 @@ class FavoriteRecipeData {
     return decoded
         .map((item) => Map<String, dynamic>.from(item as Map))
         .toList();
+  }
+
+  static Map<String, double> _decodeRatings(String? data) {
+    if (data == null) {
+      return {};
+    }
+
+    final decoded = jsonDecode(data) as Map<String, dynamic>;
+    return decoded.map(
+      (key, value) => MapEntry(key, (value as num).toDouble()),
+    );
+  }
+
+  static String recipeRatingKey(Map<String, dynamic> recipe) {
+    final name = recipe['name']?.toString().trim().toLowerCase();
+    if (name == null || name.isEmpty) {
+      throw ArgumentError.value(recipe, 'recipe', 'Recipe must have a name.');
+    }
+    return name;
+  }
+
+  static double? userRatingFor(Map<String, dynamic> recipe) {
+    return recipeRatings.value[recipeRatingKey(recipe)];
+  }
+
+  static double displayRatingFor(Map<String, dynamic> recipe) {
+    return userRatingFor(recipe) ??
+        double.tryParse(recipe['rating']?.toString() ?? '') ??
+        0;
+  }
+
+  static void setRecipeRating(
+    Map<String, dynamic> recipe,
+    double rating,
+  ) {
+    _requireActiveAccount();
+    if (rating < 1 || rating > 5) {
+      throw ArgumentError.value(rating, 'rating', 'Must be between 1 and 5.');
+    }
+
+    final ratings = Map<String, double>.from(recipeRatings.value)
+      ..[recipeRatingKey(recipe)] = rating;
+    recipeRatings.value = ratings;
+    unawaited(_saveRecipeRatings());
+  }
+
+  static Future<void> _saveRecipeRatings() async {
+    final username = _activeUsername;
+    if (username == null) {
+      throw StateError('No active account for saving recipe ratings.');
+    }
+
+    final ratingsSnapshot = Map<String, double>.from(recipeRatings.value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'recipe_ratings_$username',
+      jsonEncode(ratingsSnapshot),
+    );
   }
 
   static void toggleLiked(Map<String, dynamic> recipe) {

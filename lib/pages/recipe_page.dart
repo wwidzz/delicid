@@ -90,6 +90,63 @@ class _RecipePageState extends State<RecipePage>
     }).toList();
   }
 
+  List<String> _extractTools(String instructions) {
+    const toolPatterns = <String>[
+      r'\bfood processor\b',
+      r'\bblender\b',
+      r'\balmond grinder\b',
+      r'\bair fryer(?: basket)?\b',
+      r'\bsteamer(?: insert| basket)?\b',
+      r'\b(?:(?:small|medium|large|deep|heavy|non[- ]stick)\s+)?(?:(?:frying|fryin|sauté|saute)\s+)?pan\b',
+      r'\bskillet\b',
+      r'\bwok\b',
+      r'\bsaucepan\b',
+      r'\bstockpot\b',
+      r'\bpot\b',
+      r'\boven\b',
+      r'\bbroiler\b',
+      r'\b(?:mixing )?bowls?\b',
+      r'\b(?:steak )?knives?\b',
+      r'\b(?:chopping board|cutting board)\b',
+      r'\b(?:baking )?trays?\b',
+      r'\bbaking sheets?\b',
+      r'\b(?:cake pan|tart tin)\b',
+      r'\b(?:(?:shallow|ovenproof)\s+)?casserole(?: dish)?\b',
+      r'\b(?:kransekake forms?|(?:round|oval) form)\b',
+      r'\brolling pin\b',
+      r'\bpotato masher\b',
+      r'\bwire rack\b',
+      r'\bgriddle(?: pan)?\b',
+      r'\b(?:grill|barbecue)\b',
+      r'\b(?:sieve|strainer|colander)\b',
+      r'\bspatula\b',
+      r'\bwhisk\b',
+      r'\btongs\b',
+      r'\b(?:(?:wooden|slotted)\s+)?spoons?\b',
+      r'\b(?:wooden )?skewers?\b',
+      r'\blollipop sticks?\b',
+      r'\bfreezer bag\b',
+    ];
+
+    final matches = <RegExpMatch>[];
+    for (final pattern in toolPatterns) {
+      matches.addAll(
+        RegExp(pattern, caseSensitive: false).allMatches(instructions),
+      );
+    }
+    matches.sort((a, b) => a.start.compareTo(b.start));
+
+    final tools = <String>[];
+    final seenTools = <String>{};
+    for (final match in matches) {
+      final exactText = match.group(0);
+      if (exactText != null && seenTools.add(exactText.toLowerCase())) {
+        tools.add(exactText);
+      }
+    }
+    return tools;
+  }
+
   // =========================================================
   // BUILD
   // =========================================================
@@ -349,7 +406,7 @@ class _RecipePageState extends State<RecipePage>
                             'Masakan ${recipe.category} dari ${recipe.area}.',
                         'area': recipe.area,
                         'ingredients': recipe.ingredients,
-                        'tools': <String>[],
+                        'tools': _extractTools(recipe.instructions),
                         'steps': recipe.instructions
                             .split(RegExp(r'\r?\n+'))
                             .where((step) => step.trim().isNotEmpty)
@@ -730,12 +787,18 @@ class _RecipePageState extends State<RecipePage>
                       color: Color(0xFFFFC107),
                     ),
                     const SizedBox(width: 3),
-                    Text(
-                      recipe['rating'],
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF493B32),
-                      ),
+                    ValueListenableBuilder<Map<String, double>>(
+                      valueListenable: FavoriteRecipeData.recipeRatings,
+                      builder: (context, ratings, child) {
+                        return Text(
+                          FavoriteRecipeData.displayRatingFor(recipe)
+                              .toStringAsFixed(1),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF493B32),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
