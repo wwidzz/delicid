@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class SearchBarWidget extends StatelessWidget {
@@ -10,8 +9,14 @@ class SearchBarWidget extends StatelessWidget {
   final Function(String) _onSearch;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
+Widget build(BuildContext context) {
+  final double screenWidth = MediaQuery.of(context).size.width;
+  final bool isMobile = screenWidth < 768;
+
+  return Container(
+    margin: EdgeInsets.symmetric(
+      horizontal: isMobile ? 16 : 0,
+    ),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: Colors.white,

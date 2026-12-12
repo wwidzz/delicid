@@ -12,11 +12,14 @@ class RecipeDetailPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final List<dynamic> tools = recipe['tools'] ?? [];
-    final List<dynamic> ingredients = recipe['ingredients'] ?? [];
-    final List<dynamic> steps = recipe['steps'] ?? [];
-    final String imagePath = recipe['image']?.toString() ?? '';
+Widget build(BuildContext context) {
+  final double screenWidth = MediaQuery.of(context).size.width;
+  final bool isMobile = screenWidth < 768;
+
+  final List<dynamic> tools = recipe['tools'] ?? [];
+  final List<dynamic> ingredients = recipe['ingredients'] ?? [];
+  final List<dynamic> steps = recipe['steps'] ?? [];
+  final String imagePath = recipe['image']?.toString() ?? '';
 
     // MENGELOMPOKKAN INSTRUKSI RESEP
     final List<String> formattedSteps = [];
@@ -82,8 +85,8 @@ class RecipeDetailPage extends StatelessWidget {
           children: [
             // NAVBAR
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 50,
+              padding: EdgeInsets.symmetric(
+                horizontal: isMobile ? 16 : 50,
                 vertical: 18,
               ),
               decoration: const BoxDecoration(
@@ -98,12 +101,12 @@ class RecipeDetailPage extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Text(
+                  Text(
                     'DelicId',
                     style: TextStyle(
-                      fontFamily: 'Diplomata',
-                      fontSize: 28,
-                      color: Color(0xFF493B32),
+                    fontFamily: 'Diplomata',
+                    fontSize: isMobile ? 22 : 28,
+                    color: const Color(0xFF493B32),
                     ),
                   ),
                   const Spacer(),
@@ -129,7 +132,12 @@ class RecipeDetailPage extends StatelessWidget {
 
             // GAMBAR RESEP
             Padding(
-              padding: const EdgeInsets.fromLTRB(60, 40, 60, 0),
+              padding: EdgeInsets.fromLTRB(
+              isMobile ? 16 : 60,
+              isMobile ? 20 : 40,
+              isMobile ? 16 : 60,
+              0,
+            ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(25),
                 child: imagePath.startsWith('http')
@@ -156,9 +164,9 @@ class RecipeDetailPage extends StatelessWidget {
 
             // INFORMASI RESEP
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 60,
-                vertical: 35,
+              padding: EdgeInsets.symmetric(
+                horizontal: isMobile ? 16 : 60,
+                vertical: isMobile ? 20 : 35,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,8 +174,8 @@ class RecipeDetailPage extends StatelessWidget {
                   // NAMA RESEP
                   Text(
                     recipe['name']?.toString() ?? 'Nama Resep',
-                    style: const TextStyle(
-                      fontSize: 36,
+                    style: TextStyle(
+                      fontSize: isMobile ? 26 : 36,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF493B32),
                     ),
@@ -175,40 +183,47 @@ class RecipeDetailPage extends StatelessWidget {
 
                   const SizedBox(height: 10),
 
-                  // RATING
-                  ValueListenableBuilder<Map<String, double>>(
-                    valueListenable: FavoriteRecipeData.recipeRatings,
-                    builder: (context, ratings, child) {
-                      final currentRating =
-                          FavoriteRecipeData.displayRatingFor(recipe);
+                 // RATING
+Wrap(
+  spacing: 12,
+  runSpacing: 8,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  children: [
+    ValueListenableBuilder<Map<String, double>>(
+      valueListenable: FavoriteRecipeData.recipeRatings,
+      builder: (context, ratings, child) {
+        final currentRating =
+            FavoriteRecipeData.displayRatingFor(recipe);
 
-                      return KeyedSubtree(
-                        key: ValueKey(
-                          '${FavoriteRecipeData.recipeRatingKey(recipe)}:$currentRating',
-                        ),
-                        child: RatingBar.builder(
-                          initialRating: currentRating,
-                          minRating: 1,
-                          direction: Axis.horizontal,
-                          allowHalfRating: true,
-                          itemCount: 5,
-                          itemSize: 26,
-                          itemBuilder: (context, _) =>
-                              const Icon(Icons.star, color: Color(0xFFD69B2D)),
-                          onRatingUpdate: (rating) {
-                            FavoriteRecipeData.setRecipeRating(recipe, rating);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Rating diberikan: ${rating.toStringAsFixed(1)} bintang',
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    },
+        return KeyedSubtree(
+          key: ValueKey(
+            '${FavoriteRecipeData.recipeRatingKey(recipe)}:$currentRating',
+          ),
+          child: RatingBar.builder(
+            initialRating: currentRating,
+            minRating: 1,
+            direction: Axis.horizontal,
+            allowHalfRating: true,
+            itemCount: 5,
+            itemSize: 26,
+            itemBuilder: (context, _) =>
+                const Icon(Icons.star, color: Color(0xFFD69B2D)),
+            onRatingUpdate: (rating) {
+              FavoriteRecipeData.setRecipeRating(recipe, rating);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Rating diberikan: ${rating.toStringAsFixed(1)} bintang',
                   ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    ),
+  ],
+),
                   const SizedBox(height: 20),
 
                   // DESKRIPSI
