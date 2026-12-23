@@ -416,6 +416,7 @@ class _RecipePageState extends State<RecipePage>
 
                     final apiCategories = allRecipes
                         .map((recipe) => recipe['category'].toString())
+                        .where((category) => category.toLowerCase() != 'pork')
                         .toSet()
                         .toList();
 
